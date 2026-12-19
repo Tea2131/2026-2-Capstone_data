@@ -190,7 +190,7 @@ function start() {
 function render() {
   const r = rows[cur];
   const g = document.getElementById("gameTag");
-  g.textContent = r.game === "ow2" ? "오버워치 2" : "에이펙스";
+  g.textContent = r.game === "ow2" ? "오버워치" : "에이펙스";
   g.className = "tag " + r.game;
   document.getElementById("idx").textContent = `${cur + 1}번째 문장`;
   const v = document.getElementById("vote");

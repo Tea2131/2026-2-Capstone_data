@@ -22,7 +22,7 @@ from transformers import AutoTokenizer
 ROOT = Path(__file__).resolve().parents[1]
 IMG = ROOT / "images"
 GAMES = ["ow2", "apex"]
-NAME = {"ow2": "오버워치 2", "apex": "에이펙스 레전드"}
+NAME = {"ow2": "오버워치", "apex": "에이펙스 레전드"}
 COLOR = {"ow2": "#257de0", "apex": "#f47230"}
 NEUTRAL = "#6a6a6a"
 ASPECTS = ["과금·수익모델", "게임 시스템·밸런스", "매칭·유저", "서버·기술", "운영·정책", "재미·콘텐츠·기타"]

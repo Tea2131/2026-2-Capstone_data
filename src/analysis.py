@@ -7,7 +7,7 @@
 분석 질문
   RQ1  두 게임의 불만은 어떤 측면에 몰려 있는가? (전체 기간 / 두 게임 공통 기간)
   RQ2  불만 측면은 시기에 따라 어떻게 바뀌었는가? (반기별)
-  RQ3  오버워치 2 출시 직후 리뷰폭탄 기간을 빼도 결론이 같은가?
+  RQ3  오버워치 출시 직후 리뷰폭탄 기간을 빼도 결론이 같은가?
   RQ4  플레이 시간이 긴 이용자는 무엇에 불만인가?
   RQ5  '추천' 리뷰 안의 불만은 무엇인가?
   + 키워드 네트워크: 게임별 불만 문장의 명사 동시출현
@@ -30,12 +30,12 @@ from scipy.stats import chi2_contingency
 ROOT = Path(__file__).resolve().parents[1]
 IMG = ROOT / "images"
 GAMES = ["ow2", "apex"]
-NAME = {"ow2": "오버워치 2", "apex": "에이펙스 레전드"}
+NAME = {"ow2": "오버워치", "apex": "에이펙스 레전드"}
 COLOR = {"ow2": "#257de0", "apex": "#f47230"}
 ASPECTS = ["과금·수익모델", "게임 시스템·밸런스", "매칭·유저", "서버·기술", "운영·정책", "재미·콘텐츠·기타"]
 SHORT = ["과금", "시스템·밸런스", "매칭·유저", "서버·기술", "운영·정책", "재미·기타"]
 INK, INK2 = "#191919", "#666666"
-COMMON_START = "2023-08-10"   # 오버워치 2 스팀 출시일 = 두 게임 공통 기간 시작
+COMMON_START = "2023-08-10"   # 오버워치 스팀 출시일 = 두 게임 공통 기간 시작
 plt.rcParams.update({
     "font.family": "Malgun Gothic", "axes.unicode_minus": False, "font.size": 11,
     "axes.titlesize": 13, "axes.titleweight": "bold", "axes.titlelocation": "left",
@@ -129,7 +129,7 @@ fig.tight_layout()
 save(fig, "res_02_trend.png")
 S["rq2_trend"] = trend
 
-# ── RQ3. 리뷰폭탄 기간 민감도 (오버워치 2) ─────────────────────────
+# ── RQ3. 리뷰폭탄 기간 민감도 (오버워치) ─────────────────────────
 o = cmp_[cmp_.game == "ow2"]
 o_all, o_nobomb = o, o[~o.review_bomb_period]
 fig, ax = plt.subplots(figsize=(11, 4.4))
@@ -147,7 +147,7 @@ for i, (col, c) in enumerate([("포함", COLOR["ow2"]), ("제외", "#9cc3f0")]):
                     va="bottom", fontsize=9, xytext=(0, 2), textcoords="offset points")
 ax.set_xticks(x, SHORT)
 ax.set_ylabel("불만 문장 중 비율 (%)")
-ax.set_title("RQ3. 오버워치 2 ─ 출시 직후 리뷰폭탄 기간(2023-08-10~08-31)을 빼도 분포가 같은가")
+ax.set_title("RQ3. 오버워치 ─ 출시 직후 리뷰폭탄 기간(2023-08-10~08-31)을 빼도 분포가 같은가")
 ax.grid(axis="x", visible=False)
 ax.legend(loc="upper left")
 save(fig, "res_03_bomb_sensitivity.png")

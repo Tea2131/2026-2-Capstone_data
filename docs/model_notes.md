@@ -5,7 +5,7 @@
 ## 1. 수업 코드와의 관계
 
 - 수업 자료(`class_materials/`)에는 KoELECTRA라는 이름의 파일은 없고, 사전학습 모델 미세조정 예제는 `MobileBERT-FineTune.py`(IMDB 영어 감성 분류) 하나입니다.
-- `src/train_koelectra.py`는 이 파일의 흐름(토큰화 → TensorDataset/DataLoader → Adam + linear scheduler → 에폭 반복 → 학습·검증 정확도 → 저장)과 변수 이름을 그대로 두고, 모델만 KoELECTRA로 바꿨습니다. 바꾼 곳은 코드에 `[변경1]`~`[변경7]`로 표시했습니다.
+- `src/train_koelectra.py`는 이 파일의 흐름(토큰화 → TensorDataset/DataLoader → Adam + linear scheduler → 에폭 반복 → 학습·검증 정확도 → 저장)과 변수 이름을 그대로 두고, 모델만 KoELECTRA로 바꿨습니다. 바꾼 곳은 코드에 `[변경1]`～`[변경7]`로 표시했습니다.
 - **확인 필요:** 수업에서 KoELECTRA 전용 코드를 따로 받은 적이 있다면, 그 코드로 바꿔야 감점이 없습니다. 이 압축 파일에는 없었습니다.
 - `class_materials/github_보고서.pdf`는 README 보고서 예시(개요 → 데이터 → EDA → 문제 정의·가설 → 라벨링 → 모델 → 활용 → 결론·한계 → 실행 방법 → 참고문헌)로 보입니다. 보고서 구성을 이 순서에 맞추면 좋습니다.
 
@@ -50,7 +50,7 @@
 
 25,306문장 전체를 예측했습니다. `in_labeled_set`으로 라벨링에 쓴 문장을 구분할 수 있습니다.
 
-| 예측 측면 비율 | 에이펙스 | 오버워치 2 |
+| 예측 측면 비율 | 에이펙스 | 오버워치 |
 |---|---|---|
 | 과금·수익모델 | 3.6% | 3.9% |
 | 게임 시스템·밸런스 | 8.9% | 8.9% |

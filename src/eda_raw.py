@@ -18,7 +18,7 @@ IMG.mkdir(exist_ok=True)
 
 # ── 스타일: 게임 색은 모든 그래프에서 고정 (색은 게임을 따라간다) ──
 GAMES = ["ow2", "apex"]
-NAME = {"ow2": "오버워치 2", "apex": "에이펙스 레전드"}
+NAME = {"ow2": "오버워치", "apex": "에이펙스 레전드"}
 COLOR = {"ow2": "#257de0", "apex": "#f47230"}
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 plt.rcParams.update({
@@ -157,7 +157,7 @@ for ax, g in zip(axes, GAMES):
 fig.suptitle("정제 단계별 남은 건수 (마지막 줄은 문장 수)", x=0.01, y=1.06, ha="left", fontweight="bold")
 save(fig, "eda_06_cleaning_funnel.png")
 
-# 7. 언어 편향: 오버워치 2 언어별 리뷰 수와 부정 비율 / 간체자 리뷰의 월별 집중
+# 7. 언어 편향: 오버워치 언어별 리뷰 수와 부정 비율 / 간체자 리뷰의 월별 집중
 bl = lang["by_language"]["ow2"]
 langs = ["schinese", "english", "russian", "tchinese", "koreana", "japanese"]
 lname = {"schinese": "중국어\n(간체)", "english": "영어", "russian": "러시아어", "tchinese": "중국어\n(번체)",
@@ -169,7 +169,7 @@ neg = [100 * bl[l]["negative"] / bl[l]["total"] for l in langs]
 cols = ["#257de0" if l == "koreana" else "#9c9c9c" for l in langs]
 b = axes[0].bar([lname[l] for l in langs], tot, color=cols, width=0.6)
 bar_labels(axes[0], b, lambda v: f"{int(v):,}")
-axes[0].set_title("오버워치 2 언어별 스팀 리뷰 수")
+axes[0].set_title("오버워치 언어별 스팀 리뷰 수")
 b = axes[1].bar([lname[l] for l in langs], neg, color=cols, width=0.6)
 bar_labels(axes[1], b, lambda v: f"{v:.0f}%")
 axes[1].set_ylim(0, 100)
@@ -188,7 +188,7 @@ ax.annotate(f"2023-08 한 달에 간체자 리뷰의 {share.iloc[0]:.0f}%\n({mon
             f"{100 * lang['ow2_monthly']['2023-08']['schinese']['negative'] / mon['schinese'].iloc[0]:.0f}%)",
             (mon.index[0], share.iloc[0]), xytext=(14, -30), textcoords="offset points", fontsize=10, color=INK)
 ax.set_ylabel("전체 간체자 리뷰 중 비율 (%)")
-ax.set_title("오버워치 2 간체자 리뷰의 월별 분포 ─ 출시 직후 리뷰 폭탄에 집중")
+ax.set_title("오버워치 간체자 리뷰의 월별 분포 ─ 출시 직후 리뷰 폭탄에 집중")
 ax.grid(axis="x", visible=False)
 save(fig, "eda_08_ow2_schinese_monthly.png")
 summary["ow2_schinese_2023_08_share_pct"] = round(float(share.iloc[0]), 1)
