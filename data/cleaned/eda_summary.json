@@ -1,0 +1,53 @@
+{
+ "raw_count": {
+  "ow2": 6042,
+  "apex": 18226
+ },
+ "raw_recommend_pct": {
+  "ow2": 49.0,
+  "apex": 71.8
+ },
+ "raw_len_median": {
+  "apex": 11.0,
+  "ow2": 11.0
+ },
+ "raw_le10_pct": {
+  "apex": 48.3,
+  "ow2": 47.8
+ },
+ "raw_playtime_group_pct": {
+  "ow2": {
+   "<10h": 42.7,
+   "10-100h": 36.0,
+   "100-500h": 17.5,
+   "500h+": 3.8
+  },
+  "apex": {
+   "<10h": 15.4,
+   "10-100h": 35.3,
+   "100-500h": 31.3,
+   "500h+": 18.1
+  }
+ },
+ "raw_playtime_median_h": {
+  "apex": 96.6,
+  "ow2": 16.1
+ },
+ "ow2_schinese_2023_08_share_pct": 68.7,
+ "vote_text_mismatch_pct": {
+  "ow2": 6.0,
+  "apex": 7.0
+ },
+ "clean_reviews": {
+  "apex": 8746,
+  "ow2": 2653
+ },
+ "sentences": {
+  "apex": 18456,
+  "ow2": 6850
+ },
+ "sentences_per_review": {
+  "apex": 2.11,
+  "ow2": 2.58
+ }
+}

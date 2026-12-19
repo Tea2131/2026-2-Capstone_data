@@ -1,0 +1,119 @@
+{
+ "task": "aspect",
+ "model": "monologg/koelectra-base-v3-discriminator",
+ "n_train": 1920,
+ "n_valid": 240,
+ "n_test": 240,
+ "hyperparameters": {
+  "batch_size": 8,
+  "lr": 2e-05,
+  "epochs": 4,
+  "max_length": 128,
+  "optimizer": "Adam"
+ },
+ "test_accuracy": 0.5875,
+ "test_loss": 1.2884,
+ "test_macro_f1": 0.3744,
+ "majority_baseline_accuracy": 0.4292,
+ "per_class": {
+  "과금·수익모델": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 20.0
+  },
+  "게임 시스템·밸런스": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 21.0
+  },
+  "매칭·유저": {
+   "precision": 0.32,
+   "recall": 0.47058823529411764,
+   "f1-score": 0.38095238095238093,
+   "support": 34.0
+  },
+  "서버·기술": {
+   "precision": 0.6756756756756757,
+   "recall": 0.7575757575757576,
+   "f1-score": 0.7142857142857143,
+   "support": 33.0
+  },
+  "운영·정책": {
+   "precision": 0.3235294117647059,
+   "recall": 0.3793103448275862,
+   "f1-score": 0.3492063492063492,
+   "support": 29.0
+  },
+  "재미·콘텐츠·기타": {
+   "precision": 0.7478991596638656,
+   "recall": 0.8640776699029126,
+   "f1-score": 0.8018018018018018,
+   "support": 103.0
+  },
+  "accuracy": 0.5875,
+  "macro avg": {
+   "precision": 0.34451737451737446,
+   "recall": 0.41192533460006237,
+   "f1-score": 0.37437437437437443,
+   "support": 240.0
+  },
+  "weighted avg": {
+   "precision": 0.49830526534938296,
+   "recall": 0.5875,
+   "f1-score": 0.5384849134849135,
+   "support": 240.0
+  }
+ },
+ "confusion_matrix": [
+  [
+   0,
+   0,
+   7,
+   1,
+   8,
+   4
+  ],
+  [
+   0,
+   0,
+   7,
+   0,
+   4,
+   10
+  ],
+  [
+   0,
+   0,
+   16,
+   6,
+   4,
+   8
+  ],
+  [
+   0,
+   0,
+   4,
+   25,
+   3,
+   1
+  ],
+  [
+   0,
+   0,
+   7,
+   4,
+   11,
+   7
+  ],
+  [
+   0,
+   0,
+   9,
+   1,
+   4,
+   89
+  ]
+ ]
+}

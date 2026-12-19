@@ -1,0 +1,56 @@
+{
+  "ow2": {
+    "game": "ow2",
+    "name": "Overwatch 2",
+    "appid": 2357570,
+    "collected_at": "2026-12-19 21:17:39",
+    "total_reported_by_api": 6043,
+    "n_collected": 6042,
+    "n_pages": 62,
+    "endpoint": "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/",
+    "params": {
+      "languages[0]": "koreana",
+      "filter": 1,
+      "review_type": 0,
+      "purchase_type": 1,
+      "num_per_page": 100,
+      "filter_offtopic_activity": "false"
+    }
+  },
+  "rivals": {
+    "game": "rivals",
+    "name": "Marvel Rivals",
+    "appid": 2767030,
+    "collected_at": "2026-12-19 21:18:58",
+    "total_reported_by_api": 2271,
+    "n_collected": 2271,
+    "n_pages": 24,
+    "endpoint": "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/",
+    "params": {
+      "languages[0]": "koreana",
+      "filter": 1,
+      "review_type": 0,
+      "purchase_type": 1,
+      "num_per_page": 100,
+      "filter_offtopic_activity": "false"
+    }
+  },
+  "apex": {
+    "game": "apex",
+    "name": "Apex Legends",
+    "appid": 1172470,
+    "collected_at": "2026-12-19 21:23:30",
+    "total_reported_by_api": 18229,
+    "n_collected": 18226,
+    "n_pages": 184,
+    "endpoint": "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/",
+    "params": {
+      "languages[0]": "koreana",
+      "filter": 1,
+      "review_type": 0,
+      "purchase_type": 1,
+      "num_per_page": 100,
+      "filter_offtopic_activity": "false"
+    }
+  }
+}

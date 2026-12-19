@@ -1,0 +1,55 @@
+{
+ "task": "complaint",
+ "model": "monologg/koelectra-base-v3-discriminator",
+ "n_train": 1920,
+ "n_valid": 240,
+ "n_test": 240,
+ "hyperparameters": {
+  "batch_size": 8,
+  "lr": 2e-05,
+  "epochs": 4,
+  "max_length": 128,
+  "optimizer": "Adam"
+ },
+ "test_accuracy": 0.875,
+ "test_loss": 0.5144,
+ "test_macro_f1": 0.8634,
+ "majority_baseline_accuracy": 0.6417,
+ "per_class": {
+  "불만 아님": {
+   "precision": 0.8333333333333334,
+   "recall": 0.813953488372093,
+   "f1-score": 0.8235294117647058,
+   "support": 86.0
+  },
+  "불만": {
+   "precision": 0.8974358974358975,
+   "recall": 0.9090909090909091,
+   "f1-score": 0.9032258064516129,
+   "support": 154.0
+  },
+  "accuracy": 0.875,
+  "macro avg": {
+   "precision": 0.8653846153846154,
+   "recall": 0.861522198731501,
+   "f1-score": 0.8633776091081593,
+   "support": 240.0
+  },
+  "weighted avg": {
+   "precision": 0.874465811965812,
+   "recall": 0.875,
+   "f1-score": 0.8746679316888045,
+   "support": 240.0
+  }
+ },
+ "confusion_matrix": [
+  [
+   70,
+   16
+  ],
+  [
+   14,
+   140
+  ]
+ ]
+}

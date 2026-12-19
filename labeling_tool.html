@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>리뷰 문장 라벨링 도구</title>
+<style>
+  :root {
+    --bg: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --line: #e7e7e7;
+    --accent: #257de0; --ow2: #257de0; --apex: #f47230; --bad: #dc3c3d; --ok: #0a8a23;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Malgun Gothic", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--surface);
+           border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; }
+  button, label.btn { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--line);
+           background: var(--surface); border-radius: 6px; cursor: pointer; color: var(--ink); }
+  button:hover, label.btn:hover { background: #f1f1f1; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .progress { flex: 1; min-width: 160px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--accent); width: 0; }
+  #count { font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  main { display: grid; grid-template-columns: 1fr 320px; gap: 20px; padding: 20px; max-width: 1200px; margin: 0 auto; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
+  .meta { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink2); margin-bottom: 14px; }
+  .tag { padding: 2px 8px; border-radius: 4px; color: #fff; font-weight: bold; font-size: 12px; }
+  .tag.ow2 { background: var(--ow2); } .tag.apex { background: var(--apex); }
+  #sentence { font-size: 24px; line-height: 1.6; min-height: 120px; word-break: keep-all; overflow-wrap: anywhere; }
+  .group { margin-top: 22px; }
+  .group h3 { font-size: 13px; color: var(--ink2); margin: 0 0 8px; font-weight: normal; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { padding: 10px 14px; border: 2px solid var(--line); border-radius: 8px; background: var(--surface);
+         cursor: pointer; font-size: 15px; }
+  .opt kbd { display: inline-block; min-width: 20px; text-align: center; font-size: 12px; color: var(--ink2);
+             border: 1px solid var(--line); border-radius: 4px; margin-right: 6px; padding: 0 4px; }
+  .opt.sel { border-color: var(--accent); background: #eaf3fd; }
+  .opt.sel.bad { border-color: var(--bad); background: #fdeceb; }
+  .opt.sel.ok { border-color: var(--ok); background: #e8f6ea; }
+  #memo { width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
+  .nav { display: flex; justify-content: space-between; margin-top: 22px; }
+  aside .card { padding: 16px 18px; font-size: 13px; line-height: 1.6; }
+  aside h2 { font-size: 14px; margin: 0 0 8px; }
+  aside dl { margin: 0; } aside dt { font-weight: bold; margin-top: 8px; } aside dd { margin: 0; color: var(--ink2); }
+  aside ul { padding-left: 18px; margin: 6px 0; color: var(--ink2); }
+  .keys { margin-top: 12px; }
+  .empty { text-align: center; color: var(--ink2); padding: 60px 20px; font-size: 15px; line-height: 1.8; }
+  #reveal { font-size: 12px; }
+  .hidden { display: none; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; padding: 12px; }
+    #sentence { font-size: 20px; min-height: 80px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>리뷰 문장 라벨링</h1>
+  <label class="btn">CSV 열기<input type="file" id="file" accept=".csv" hidden></label>
+  <button id="export" class="primary">CSV 저장</button>
+  <button id="jump">다음 미완료로</button>
+  <button id="jumpAmb" class="hidden" title="AI가 '애매'로 표시한 문장">다음 애매 문장</button>
+  <span id="mode" style="font-size:13px;color:var(--ink2)"></span>
+  <div class="progress"><div id="bar"></div></div>
+  <span id="count">0 / 0</span>
+</header>
+
+<main>
+  <section class="card" id="panel">
+    <div class="empty" id="empty">
+      <b>data/labeled/human_200.csv</b> 를 열어 주세요.<br>
+      작업 내용은 이 브라우저에 자동 저장되고, 다 끝나면 <b>CSV 저장</b>으로 내려받습니다.<br>
+      내려받은 파일을 <b>data/labeled/human_200.csv</b> 자리에 덮어쓰면 됩니다.
+    </div>
+    <div id="work" class="hidden">
+      <div class="meta">
+        <span id="gameTag" class="tag"></span>
+        <span id="idx"></span>
+        <span id="vote" class="hidden"></span>
+        <button id="reveal" title="리뷰 전체의 추천 여부. 라벨 판단에 영향을 줄 수 있어 기본은 숨김">추천 여부 보기</button>
+      </div>
+      <div id="sentence"></div>
+      <div id="aiNote" class="hidden" style="margin-top:10px;font-size:13px;color:var(--ink2)"></div>
+
+      <div class="group">
+        <h3>측면 (숫자키 0~5)</h3>
+        <div class="opts" id="aspectOpts"></div>
+      </div>
+      <div class="group">
+        <h3>불만 여부 (Y = 불만, N = 불만 아님)</h3>
+        <div class="opts" id="complaintOpts"></div>
+      </div>
+      <div class="group">
+        <h3>메모 (애증, 무관, 애매 등 · Enter로 확정)</h3>
+        <input id="memo" type="text" placeholder="선택 입력">
+      </div>
+      <div class="nav">
+        <button id="prev">← 이전</button>
+        <button id="next">다음 →</button>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>측면 요약</h2>
+      <dl>
+        <dt>0 과금·수익모델</dt><dd>스킨·배틀패스 가격, 상점, 현질, 해금 비용</dd>
+        <dt>1 게임 시스템·밸런스</dt><dd>영웅·총기 밸런스, 메타, 역할 구조, 패드 에임어시, 난이도</dd>
+        <dt>2 매칭·유저</dt><dd>매칭, 랭크, 트롤, 욕설, 핵·치터, 부계정</dd>
+        <dt>3 서버·기술</dt><dd>서버, 핑·렉·튕김, 최적화, 버그, 접속</dd>
+        <dt>4 운영·정책</dt><dd>개발사 태도, 패치 방향, 약속, 제재·정지, 계정 연동</dd>
+        <dt>5 재미·콘텐츠·기타</dt><dd>총평, 재미, 콘텐츠, 권유, 무관한 문장</dd>
+      </dl>
+      <h2 style="margin-top:14px">경계 규칙</h2>
+      <ul>
+        <li>여러 측면 → 가장 강한 것, 나열이면 첫 번째</li>
+        <li>원인과 결과 → 원인 측면</li>
+        <li>"재밌는데 ○○가 문제" → ○○, 불만</li>
+        <li>반어("핑 290 갓겜") → 불만</li>
+        <li>조건부 칭찬("○○만 고치면") → 불만</li>
+      </ul>
+      <div class="keys">
+        <h2>단축키</h2>
+        <ul>
+          <li>0~5 측면 · Y/N 불만 여부</li>
+          <li>둘 다 고르면 자동으로 다음 문장</li>
+          <li>검수 모드: AI 라벨이 맞으면 → 로 확인, 틀리면 숫자키·Y/N으로 고침 (edited 자동 표시)</li>
+          <li>← → 이동 · M 메모 입력</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const ASPECTS = ["과금·수익모델", "게임 시스템·밸런스", "매칭·유저", "서버·기술", "운영·정책", "재미·콘텐츠·기타"];
+const COMPLAINT = [["1", "불만", "Y", "bad"], ["0", "불만 아님", "N", "ok"]];
+const STORE = "labeling-tool-v1";
+let rows = [], header = [], cur = 0, fileName = "human_200.csv", showVote = false;
+// 검수 모드: AI 라벨이 들어 있는 파일(edited 열이 있음)을 열면 켜진다.
+// 원래 AI 라벨을 _orig_*에 보관하고, 바꾸면 edited=1, 확인한 문장은 checked=1.
+let review = false;
+
+// ── CSV (따옴표·쉼표·줄바꿈 처리) ──
+function parseCSV(text) {
+  text = text.replace(/^﻿/, "");
+  const out = []; let row = [], field = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      if (row.length > 1 || row[0] !== "") out.push(row);
+      row = [];
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); out.push(row); }
+  return out;
+}
+function toCSV(head, data) {
+  const esc = v => { v = v == null ? "" : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return "﻿" + [head.map(esc).join(",")].concat(data.map(r => head.map(h => esc(r[h])).join(","))).join("\r\n");
+}
+
+function save() { localStorage.setItem(STORE, JSON.stringify({ header, rows, cur, fileName, review })); }
+function load() {
+  const s = localStorage.getItem(STORE);
+  if (!s) return;
+  ({ header, rows, cur, fileName, review } = JSON.parse(s));
+  start();
+}
+function done(r) { return review ? r.checked === "1" : (r.aspect !== "" && r.complaint !== ""); }
+function markEdited(r) {
+  if (!review) return;
+  r.edited = (r.aspect !== r._orig_aspect || r.complaint !== r._orig_complaint) ? "1" : "";
+  r.checked = "1";
+}
+
+function start() {
+  document.getElementById("empty").classList.add("hidden");
+  document.getElementById("work").classList.remove("hidden");
+  render();
+}
+
+function render() {
+  const r = rows[cur];
+  const g = document.getElementById("gameTag");
+  g.textContent = r.game === "ow2" ? "오버워치 2" : "에이펙스";
+  g.className = "tag " + r.game;
+  document.getElementById("idx").textContent = `${cur + 1}번째 문장`;
+  const v = document.getElementById("vote");
+  v.textContent = String(r.voted_up).toLowerCase() === "true" ? "리뷰: 추천" : "리뷰: 비추천";
+  v.classList.toggle("hidden", !showVote);
+  document.getElementById("reveal").textContent = showVote ? "추천 여부 숨기기" : "추천 여부 보기";
+  document.getElementById("sentence").textContent = r.sentence;
+  const note = document.getElementById("aiNote");
+  note.classList.toggle("hidden", !review);
+  if (review) {
+    const orig = `AI 라벨: ${ASPECTS[+r._orig_aspect] ?? "?"} / ${r._orig_complaint === "1" ? "불만" : "불만 아님"}`;
+    note.textContent = orig + (r.ai_memo ? ` · AI 메모: ${r.ai_memo}` : "") + (r.edited === "1" ? " · 수정함" : "");
+  }
+  document.getElementById("mode").textContent = review ? "검수 모드" : "";
+  document.getElementById("jumpAmb").classList.toggle("hidden", !review);
+  document.getElementById("aspectOpts").innerHTML = ASPECTS.map((a, i) =>
+    `<div class="opt ${r.aspect === String(i) ? "sel" : ""}" data-a="${i}"><kbd>${i}</kbd>${a}</div>`).join("");
+  document.getElementById("complaintOpts").innerHTML = COMPLAINT.map(([val, lab, key, cls]) =>
+    `<div class="opt ${cls} ${r.complaint === val ? "sel" : ""}" data-c="${val}"><kbd>${key}</kbd>${lab}</div>`).join("");
+  document.getElementById("memo").value = r.memo || "";
+  const n = rows.filter(done).length;
+  document.getElementById("count").textContent = `${n} / ${rows.length} 완료`;
+  document.getElementById("bar").style.width = (100 * n / rows.length) + "%";
+}
+
+function setAspect(i) { rows[cur].aspect = String(i); markEdited(rows[cur]); afterPick(false); }
+function setComplaint(v) { rows[cur].complaint = v; markEdited(rows[cur]); afterPick(true); }
+function afterPick(isComplaint) {
+  save(); render();
+  // 라벨링 모드: 두 라벨이 다 차면 다음으로. 검수 모드: 불만 여부를 누르면 다음으로(측면만 고칠 땐 머묾)
+  const go = review ? isComplaint : done(rows[cur]);
+  if (go && cur < rows.length - 1) setTimeout(() => { cur++; save(); render(); }, 180);
+}
+function move(d) {
+  if (review && d > 0) rows[cur].checked = "1";   // 검수 모드에서 → 는 'AI 라벨 그대로 확인'
+  cur = Math.max(0, Math.min(rows.length - 1, cur + d)); save(); render();
+}
+
+document.getElementById("file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (rows.length && rows.some(done) && !confirm("브라우저에 저장된 작업이 있습니다. 새 파일로 바꿀까요? (저장 안 한 작업은 사라집니다)")) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const t = parseCSV(rd.result);
+    header = t[0];
+    review = header.includes("edited");
+    ["aspect", "complaint", "memo"].concat(review ? ["checked"] : []).forEach(c => { if (!header.includes(c)) header.push(c); });
+    rows = t.slice(1).map(r => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ""])));
+    rows.forEach(r => {
+      r.aspect = r.aspect.replace(/\.0$/, ""); r.complaint = r.complaint.replace(/\.0$/, "");
+      if (review && r._orig_aspect === undefined) {
+        r._orig_aspect = r.aspect; r._orig_complaint = r.complaint;
+      }
+    });
+    cur = Math.max(0, rows.findIndex(r => !done(r)));
+    fileName = f.name; save(); start();
+  };
+  rd.readAsText(f, "utf-8");
+  e.target.value = "";
+});
+document.getElementById("export").onclick = () => {
+  if (!rows.length) return;
+  const left = rows.filter(r => !done(r)).length;
+  if (left && !confirm(`아직 ${left}문장이 미완료입니다. 그래도 저장할까요?`)) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([toCSV(header, rows)], { type: "text/csv;charset=utf-8" }));
+  a.download = fileName; a.click();
+};
+document.getElementById("jump").onclick = () => {
+  const i = rows.findIndex((r, k) => k > cur && !done(r));
+  const j = i >= 0 ? i : rows.findIndex(r => !done(r));
+  if (j >= 0) { cur = j; save(); render(); }
+};
+document.getElementById("jumpAmb").onclick = () => {
+  const i = rows.findIndex((r, k) => k > cur && r.ai_memo && r.checked !== "1");
+  if (i >= 0) { cur = i; save(); render(); } else alert("남은 '애매' 문장이 없습니다.");
+};
+document.getElementById("prev").onclick = () => move(-1);
+document.getElementById("next").onclick = () => move(1);
+document.getElementById("reveal").onclick = () => { showVote = !showVote; render(); };
+document.getElementById("aspectOpts").addEventListener("click", e => { const o = e.target.closest("[data-a]"); if (o) setAspect(o.dataset.a); });
+document.getElementById("complaintOpts").addEventListener("click", e => { const o = e.target.closest("[data-c]"); if (o) setComplaint(o.dataset.c); });
+const memo = document.getElementById("memo");
+memo.addEventListener("input", () => { rows[cur].memo = memo.value; save(); });
+memo.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") memo.blur(); e.stopPropagation(); });
+document.addEventListener("keydown", e => {
+  if (!rows.length || e.ctrlKey || e.metaKey || e.altKey) return;
+  // 한글 입력 상태에서도 동작하도록 물리 키(e.code)로 판단
+  const digit = /^(Digit|Numpad)([0-5])$/.exec(e.code);
+  if (digit) setAspect(digit[2]);
+  else if (e.code === "KeyY") setComplaint("1");
+  else if (e.code === "KeyN") setComplaint("0");
+  else if (e.key === "ArrowLeft") move(-1);
+  else if (e.key === "ArrowRight") move(1);
+  else if (e.code === "KeyM") { e.preventDefault(); memo.focus(); }
+});
+load();
+</script>
+</body>
+</html>
