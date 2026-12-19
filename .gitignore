@@ -13,3 +13,7 @@ results/log_*.txt
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# PDF 변환 중간 파일
+report/.browser/
+report/report.html
