@@ -277,6 +277,14 @@ text(s, MX + 0.35, 5.0, 11.6, 1.0,
 text(s, MX, 6.55, 12, 0.5, "감사합니다 · github.com/Tea2131/2026-2-Capstone", size=22, bold=True, color=WHITE)
 notes(s, "정리하면, 같은 무료 FPS라도 불만의 구조가 달랐습니다. 에이펙스는 서버라는 한 가지 기술 문제에 불만이 몰려 있어 서버 안정화가 가장 효과적일 것이고, 오버워치는 매칭, 운영, 콘텐츠로 불만이 흩어져 있어 한 가지 개선만으로는 부족합니다. 한계로는 학습 라벨이 모두 AI 라벨이고 사람과 대조한 문장이 20개뿐이라는 점, 측면 모델 정확도가 65%라는 점, 스팀 한국어 리뷰만 봤다는 점이 있습니다. 들어 주셔서 감사합니다.")
 
+# 발표자 노트를 script.md 대본(## 1. ～ ## 9.)과 맞춘다
+import re
+script = (ROOT / "presentation" / "script.md").read_text(encoding="utf-8").split("\n---")[0]
+parts = re.findall(r"^## \d+\. .*?\n\n(.*?)(?=\n## |\Z)", script, re.S | re.M)
+assert len(parts) == len(prs.slides), (len(parts), len(prs.slides))
+for sl, body in zip(prs.slides, parts):
+    notes(sl, body.strip())
+
 prs.core_properties.title = "오버워치 vs 에이펙스 리뷰 분석 발표"
 prs.core_properties.author = "이우진"
 prs.save(OUT)
